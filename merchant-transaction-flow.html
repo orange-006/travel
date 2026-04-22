@@ -586,8 +586,8 @@ body {
 <!-- TOP BAR -->
 <div class="topbar">
   <div>
-    <div class="subtitle">系统调用链路分析 · 交易核心系统为主调用方</div>
     <h1>🔗 商户系统交易流程链路图</h1>
+    <div class="subtitle">系统调用链路分析 · 交易核心系统为主调用方</div>
   </div>
   <div class="legend">
     <div class="legend-item"><div class="legend-dot main"></div>主链路调用</div>
@@ -1164,15 +1164,14 @@ function buildTimeline() {
 
     const dot = document.createElement('div');
     dot.className = `tl-dot ${msg.type}`;
-    item.appendChild(dot);
 
-    item.innerHTML += `
+    item.innerHTML = `
       <div class="tl-ts">${msg.ts}${msg.dur && msg.dur!=='—' ? ' · 耗时 '+msg.dur : ''}</div>
       <div class="tl-title">${msg.label}</div>
       <div class="tl-sub">${msg.from.toUpperCase()} → ${msg.to.toUpperCase()}</div>
       <span class="tl-badge ${msg.type}">${typeLabel(msg.type)}</span>
     `;
-    item.appendChild(dot);
+    item.insertBefore(dot, item.firstChild);
     tl.appendChild(item);
   });
 }
