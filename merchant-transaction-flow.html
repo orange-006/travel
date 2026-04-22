@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>商户系统交易流程链路图</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f0f4f8;
+  color: #2d3748;
+  min-height: 100vh;
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+  color: #fff;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+}
+.topbar h1 { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.topbar .subtitle { font-size: 13px; opacity: 0.8; margin-top: 3px; }
+.legend {
+  display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.legend-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+}
+.legend-dot.main   { background: #3182ce; }
+.legend-dot.bypass { background: #805ad5; }
+.legend-dot.async  { background: #dd6b20; }
+.legend-dot.bank   { background: #2f855a; }
+
+/* ===== LAYOUT ===== */
+.container {
+  display: flex;
+  gap: 0;
+  padding: 0;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+  padding: 20px 0;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  position: sticky;
+  top: 0;
+}
+.sidebar-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 10px;
+}
+.sidebar-section { margin-bottom: 8px; }
+.sidebar-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a0aec0;
+  padding: 6px 16px 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.sidebar-item {
+  padding: 8px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  color: #4a5568;
+}
+.sidebar-item:hover { background: #ebf8ff; color: #2b6cb0; }
+.sidebar-item.active { border-left-color: #3182ce; background: #ebf8ff; color: #2b6cb0; font-weight: 600; }
+.sidebar-item .ts {
+  display: block;
+  font-size: 10px;
+  color: #a0aec0;
+  font-family: monospace;
+  margin-top: 2px;
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+  flex: 1;
+  overflow-x: auto;
+  padding: 24px 28px;
+}
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e2e8f0;
+}
+.tab {
+  padding: 8px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #718096;
+  border-radius: 6px 6px 0 0;
+  transition: all 0.15s;
+  font-weight: 500;
+}
+.tab:hover { background: #f7fafc; color: #2d3748; }
+.tab.active { background: #fff; color: #3182ce; border: 2px solid #e2e8f0; border-bottom: 2px solid #fff; margin-bottom: -2px; font-weight: 700; }
+
+/* ===== TAB PANELS ===== */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ===== SEQUENCE DIAGRAM ===== */
+.seq-diagram {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+  overflow-x: auto;
+  padding: 0 0 24px;
+}
+.seq-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.seq-header h2 { font-size: 16px; font-weight: 700; }
+.seq-header .desc { font-size: 13px; color: #718096; }
+
+/* actors row */
+.actors-row {
+  display: flex;
+  justify-content: space-around;
+  padding: 20px 16px 0;
+  min-width: 1100px;
+}
+.actor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 110px;
+}
+.actor-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  width: 100%;
+  line-height: 1.4;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+  position: relative;
+  z-index: 2;
+}
+.actor-line {
+  width: 2px;
+  background: #cbd5e0;
+  flex: 1;
+  min-height: 600px;
+  position: relative;
+}
+/* actor color themes */
+.actor-user     .actor-box { background:#ebf8ff; border:2px solid #63b3ed; color:#2b6cb0; }
+.actor-merchant .actor-box { background:#fff5f7; border:2px solid #fc8181; color:#c53030; }
+.actor-core     .actor-box { background:#e6fffa; border:2px solid #38b2ac; color:#234e52; }
+.actor-risk     .actor-box { background:#faf5ff; border:2px solid #9f7aea; color:#553c9a; }
+.actor-route    .actor-box { background:#fffaf0; border:2px solid #f6ad55; color:#744210; }
+.actor-channel  .actor-box { background:#f0fff4; border:2px solid #68d391; color:#276749; }
+.actor-bank     .actor-box { background:#e6fffa; border:2px solid #4fd1c5; color:#234e52; }
+.actor-notify   .actor-box { background:#fff5f5; border:2px solid #fc8181; color:#9b2c2c; }
+.actor-log      .actor-box { background:#f7fafc; border:2px solid #a0aec0; color:#4a5568; }
+.actor-mq       .actor-box { background:#fffaf0; border:2px solid #ed8936; color:#7b341e; }
+.actor-recon    .actor-box { background:#faf5ff; border:2px solid #b794f4; color:#44337a; }
+
+/* messages */
+.messages-area {
+  position: relative;
+  min-width: 1100px;
+  margin-top: 0;
+}
+.msg-row {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  min-height: 46px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.msg-row:hover { background: #f7fafc; }
+.msg-row.highlight { background: #ebf8ff !important; }
+
+.msg-ts {
+  width: 90px;
+  min-width: 90px;
+  font-size: 10px;
+  color: #a0aec0;
+  font-family: monospace;
+  text-align: right;
+  padding-right: 10px;
+}
+.msg-content {
+  flex: 1;
+  position: relative;
+  height: 46px;
+}
+.msg-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 2px;
+  display: flex;
+  align-items: center;
+}
+.msg-arrow::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  border: 6px solid transparent;
+}
+.msg-arrow.right::after {
+  border-left-color: currentColor;
+}
+.msg-arrow.left::after {
+  border-right-color: currentColor;
+  right: auto;
+  left: -1px;
+}
+.msg-arrow.main   { background: #3182ce; color: #3182ce; }
+.msg-arrow.bypass { background: #805ad5; color: #805ad5; }
+.msg-arrow.async  { background: #dd6b20; color: #dd6b20; border: none; background: repeating-linear-gradient(90deg,#dd6b20 0,#dd6b20 6px,transparent 6px,transparent 10px); }
+.msg-arrow.return { background: #68d391; color: #68d391; border-top: 2px dashed #68d391; background: none; }
+.msg-arrow.return::after { border-left-color: #68d391; }
+.msg-arrow.error  { background: #fc8181; color: #fc8181; }
+
+.msg-label {
+  position: absolute;
+  top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.92);
+}
+.msg-label.main   { color: #2b6cb0; border: 1px solid #bee3f8; }
+.msg-label.bypass { color: #553c9a; border: 1px solid #d6bcfa; }
+.msg-label.async  { color: #7b341e; border: 1px solid #fbd38d; }
+.msg-label.return { color: #276749; border: 1px solid #9ae6b4; }
+.msg-label.error  { color: #9b2c2c; border: 1px solid #feb2b2; }
+
+.msg-detail {
+  width: 220px;
+  font-size: 11px;
+  color: #718096;
+  padding-left: 8px;
+  line-height: 1.4;
+}
+
+/* divider */
+.phase-divider {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  min-width: 1100px;
+}
+.phase-divider-line {
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+.phase-label {
+  padding: 3px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin: 0 10px;
+}
+.phase-label.phase-1 { background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; }
+.phase-label.phase-2 { background:#f0fff4; color:#276749; border:1px solid #9ae6b4; }
+.phase-label.phase-3 { background:#faf5ff; color:#553c9a; border:1px solid #d6bcfa; }
+.phase-label.phase-4 { background:#fffaf0; color:#744210; border:1px solid #fbd38d; }
+.phase-label.phase-5 { background:#fff5f5; color:#9b2c2c; border:1px solid #feb2b2; }
+
+/* ===== DETAIL PANEL ===== */
+.detail-panel {
+  position: fixed;
+  right: 0; top: 64px; bottom: 0;
+  width: 320px;
+  background: #fff;
+  border-left: 1px solid #e2e8f0;
+  box-shadow: -4px 0 16px rgba(0,0,0,0.08);
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  z-index: 100;
+  overflow-y: auto;
+  padding: 20px;
+}
+.detail-panel.open { transform: translateX(0); }
+.detail-close {
+  float: right;
+  cursor: pointer;
+  font-size: 18px;
+  color: #a0aec0;
+  margin-top: -4px;
+}
+.detail-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+.detail-row { margin-bottom: 10px; }
+.detail-label { font-size: 11px; color: #a0aec0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.detail-value { font-size: 13px; color: #2d3748; }
+.detail-code {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 11px;
+  font-family: monospace;
+  color: #2d3748;
+  white-space: pre-wrap;
+  margin-top: 6px;
+}
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-main   { background:#ebf8ff; color:#2b6cb0; }
+.tag-bypass { background:#faf5ff; color:#553c9a; }
+.tag-async  { background:#fffaf0; color:#744210; }
+.tag-return { background:#f0fff4; color:#276749; }
+.tag-error  { background:#fff5f5; color:#9b2c2c; }
+
+/* ===== FLOW CHART VIEW ===== */
+.flowchart-wrap {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+  padding: 24px;
+  overflow-x: auto;
+}
+.flowchart-wrap h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.flowchart-wrap .desc { font-size: 13px; color: #718096; margin-bottom: 20px; }
+
+.fc-container {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  min-width: 900px;
+}
+.fc-main-lane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-width: 170px;
+}
+.fc-node {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  width: 160px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.fc-node:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.14); }
+.fc-node.user     { background:#ebf8ff; border:2px solid #63b3ed; color:#2b6cb0; }
+.fc-node.merchant { background:#fff5f7; border:2px solid #fc8181; color:#c53030; }
+.fc-node.core     { background:#e6fffa; border:2px solid #38b2ac; color:#234e52; }
+.fc-node.risk     { background:#faf5ff; border:2px solid #9f7aea; color:#553c9a; }
+.fc-node.route    { background:#fffaf0; border:2px solid #f6ad55; color:#744210; }
+.fc-node.channel  { background:#f0fff4; border:2px solid #68d391; color:#276749; }
+.fc-node.bank     { background:#e6fffa; border:2px solid #4fd1c5; color:#234e52; }
+.fc-node.notify   { background:#fff5f5; border:2px solid #fc8181; color:#9b2c2c; }
+.fc-node.log      { background:#f7fafc; border:2px solid #a0aec0; color:#4a5568; }
+.fc-node.mq       { background:#fffaf0; border:2px solid #ed8936; color:#7b341e; }
+.fc-node.recon    { background:#faf5ff; border:2px solid #b794f4; color:#44337a; }
+.fc-node.decision { border-radius: 50%; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 11px; margin: 0 auto; background:#fffaf0; border:2px solid #f6ad55; color:#744210; }
+
+.fc-arrow-down {
+  width: 2px;
+  height: 28px;
+  background: #3182ce;
+  position: relative;
+  margin: 0 auto;
+}
+.fc-arrow-down::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: -5px;
+  border: 6px solid transparent;
+  border-top-color: #3182ce;
+}
+.fc-arrow-down.return {
+  background: #68d391;
+}
+.fc-arrow-down.return::after { border-top-color: #68d391; }
+.fc-arrow-down.bypass { background: #805ad5; }
+.fc-arrow-down.bypass::after { border-top-color: #805ad5; }
+
+.fc-msg {
+  font-size: 10px;
+  color: #718096;
+  text-align: center;
+  margin: 0 auto;
+  max-width: 140px;
+  padding: 2px 6px;
+  background: rgba(255,255,255,0.9);
+}
+
+/* bypass lanes */
+.fc-bypass-lanes {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-content: flex-start;
+}
+.fc-bypass-block {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-width: 180px;
+}
+.fc-bypass-block h3 {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4a5568;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 6px;
+}
+.bypass-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bypass-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #4a5568;
+}
+.bypass-step .num {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: #4a5568;
+}
+.bypass-step .num.purple { background: #e9d8fd; color: #553c9a; }
+.bypass-step .num.orange { background: #feebc8; color: #7b341e; }
+.bypass-step .num.green  { background: #c6f6d5; color: #276749; }
+
+/* ===== TIMELINE VIEW ===== */
+.timeline-wrap {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+  padding: 24px;
+}
+.timeline-wrap h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.timeline-wrap .desc { font-size: 13px; color: #718096; margin-bottom: 20px; }
+.timeline {
+  position: relative;
+  padding-left: 36px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #3182ce, #805ad5, #2f855a);
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 0;
+  padding: 14px 0 14px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.tl-item:hover { background: #f7fafc; border-radius: 8px; }
+.tl-item:last-child { border-bottom: none; }
+.tl-dot {
+  position: absolute;
+  left: -28px;
+  top: 18px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px currentColor;
+}
+.tl-dot.main   { background:#3182ce; color:#3182ce; }
+.tl-dot.bypass { background:#805ad5; color:#805ad5; }
+.tl-dot.async  { background:#dd6b20; color:#dd6b20; }
+.tl-dot.return { background:#38a169; color:#38a169; }
+.tl-dot.error  { background:#e53e3e; color:#e53e3e; }
+.tl-ts {
+  font-size: 10px;
+  color: #a0aec0;
+  font-family: monospace;
+  margin-bottom: 3px;
+}
+.tl-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 2px;
+}
+.tl-sub {
+  font-size: 12px;
+  color: #718096;
+}
+.tl-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  margin-top: 3px;
+}
+.tl-badge.main   { background:#ebf8ff; color:#2b6cb0; }
+.tl-badge.bypass { background:#faf5ff; color:#553c9a; }
+.tl-badge.async  { background:#fffaf0; color:#744210; }
+.tl-badge.return { background:#f0fff4; color:#276749; }
+.tl-badge.error  { background:#fff5f5; color:#9b2c2c; }
+
+/* ===== STATS BAR ===== */
+.stats-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.stat-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px 18px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+  min-width: 140px;
+}
+.stat-card .num { font-size: 24px; font-weight: 800; color: #2b6cb0; }
+.stat-card .lbl { font-size: 12px; color: #718096; margin-top: 2px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .topbar { flex-direction: column; gap: 10px; }
+  .sidebar { display: none; }
+  .main-content { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="subtitle">系统调用链路分析 · 交易核心系统为主调用方</div>
+    <h1>🔗 商户系统交易流程链路图</h1>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot main"></div>主链路调用</div>
+    <div class="legend-item"><div class="legend-dot bypass"></div>旁路流程</div>
+    <div class="legend-item"><div class="legend-dot async"></div>异步/MQ</div>
+    <div class="legend-item"><div class="legend-dot bank"></div>返回/回调</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">调用链路索引</div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">阶段一 · 下单</div>
+      <div class="sidebar-item active" onclick="highlightMsg(0)" id="nav-0">
+        用户发起支付请求
+        <span class="ts">09:23:01.012</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(1)" id="nav-1">
+        商户系统创建订单
+        <span class="ts">09:23:01.045</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(2)" id="nav-2">
+        幂等性校验
+        <span class="ts">09:23:01.058</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(3)" id="nav-3">
+        交易核心接收下单
+        <span class="ts">09:23:01.072</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">阶段二 · 风控</div>
+      <div class="sidebar-item" onclick="highlightMsg(4)" id="nav-4">
+        风控系统评分
+        <span class="ts">09:23:01.095</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(5)" id="nav-5">
+        日志旁路记录
+        <span class="ts">09:23:01.098</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(6)" id="nav-6">
+        风控结果返回
+        <span class="ts">09:23:01.143</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">阶段三 · 路由&渠道</div>
+      <div class="sidebar-item" onclick="highlightMsg(7)" id="nav-7">
+        路由策略计算
+        <span class="ts">09:23:01.155</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(8)" id="nav-8">
+        支付渠道请求
+        <span class="ts">09:23:01.170</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(9)" id="nav-9">
+        银行/卡组织请求
+        <span class="ts">09:23:01.200</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(10)" id="nav-10">
+        银行返回结果
+        <span class="ts">09:23:02.850</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(11)" id="nav-11">
+        渠道结果返回
+        <span class="ts">09:23:02.870</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">阶段四 · 结果处理</div>
+      <div class="sidebar-item" onclick="highlightMsg(12)" id="nav-12">
+        交易核心处理结果
+        <span class="ts">09:23:02.890</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(13)" id="nav-13">
+        MQ 发布事件
+        <span class="ts">09:23:02.905</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(14)" id="nav-14">
+        商户回调通知
+        <span class="ts">09:23:02.930</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(15)" id="nav-15">
+        对账系统消费
+        <span class="ts">09:23:03.010</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(16)" id="nav-16">
+        日志归档
+        <span class="ts">09:23:03.050</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">阶段五 · 返回</div>
+      <div class="sidebar-item" onclick="highlightMsg(17)" id="nav-17">
+        向商户返回结果
+        <span class="ts">09:23:02.932</span>
+      </div>
+      <div class="sidebar-item" onclick="highlightMsg(18)" id="nav-18">
+        向用户展示结果
+        <span class="ts">09:23:02.945</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="num">19</div>
+        <div class="lbl">调用步骤总数</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:#e53e3e">1,933ms</div>
+        <div class="lbl">端到端耗时</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:#805ad5">5</div>
+        <div class="lbl">旁路流程数</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:#dd6b20">2</div>
+        <div class="lbl">异步/MQ 节点</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:#38a169">SUCCESS</div>
+        <div class="lbl">交易结果</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('seq')">🔀 时序图</div>
+      <div class="tab" onclick="switchTab('flow')">📊 流程图</div>
+      <div class="tab" onclick="switchTab('timeline')">🕐 时间轴</div>
+    </div>
+
+    <!-- =================== TAB: SEQUENCE =================== -->
+    <div class="tab-panel active" id="tab-seq">
+      <div class="seq-diagram">
+        <div class="seq-header">
+          <div>
+            <h2>交易系统调用时序图</h2>
+            <div class="desc">基于调用日志时间戳还原的系统间交互顺序，点击行可查看详细信息</div>
+          </div>
+        </div>
+
+        <!-- Actors -->
+        <div class="actors-row" id="actors-row">
+          <div class="actor actor-user">
+            <div class="actor-box">👤 用户<br/>(User)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-merchant">
+            <div class="actor-box">🏪 商户系统<br/>(Merchant)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-core">
+            <div class="actor-box">⚡ 交易核心<br/>(TxCore)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-risk">
+            <div class="actor-box">🛡️ 风控系统<br/>(Risk)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-route">
+            <div class="actor-box">🗺️ 路由系统<br/>(Router)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-channel">
+            <div class="actor-box">💳 支付渠道<br/>(Channel)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-bank">
+            <div class="actor-box">🏦 银行/卡组<br/>(Bank)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-log">
+            <div class="actor-box">📋 日志系统<br/>(Log)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-mq">
+            <div class="actor-box">📨 消息队列<br/>(MQ)</div>
+            <div class="actor-line"></div>
+          </div>
+          <div class="actor actor-recon">
+            <div class="actor-box">📂 对账系统<br/>(Recon)</div>
+            <div class="actor-line"></div>
+          </div>
+        </div>
+
+        <!-- Messages area (built by JS) -->
+        <div class="messages-area" id="messages-area"></div>
+      </div>
+    </div>
+
+    <!-- =================== TAB: FLOW =================== -->
+    <div class="tab-panel" id="tab-flow">
+      <div class="flowchart-wrap">
+        <h2>交易业务流程图</h2>
+        <div class="desc">主链路（左侧垂直）+ 旁路流程（右侧）</div>
+
+        <div class="fc-container">
+          <!-- MAIN LANE -->
+          <div class="fc-main-lane">
+
+            <div class="fc-node user" title="用户发起支付">👤 用户<br/><small>发起支付请求</small></div>
+            <div class="fc-arrow-down"></div>
+            <div class="fc-msg">HTTP POST /pay</div>
+
+            <div class="fc-node merchant" title="商户系统入口">🏪 商户系统<br/><small>创建交易订单</small></div>
+            <div class="fc-arrow-down"></div>
+            <div class="fc-msg">RPC 调用交易核心</div>
+
+            <div class="fc-node core" title="交易核心系统">⚡ 交易核心系统<br/><small>主流程编排</small></div>
+            <div class="fc-arrow-down bypass"></div>
+            <div class="fc-msg" style="color:#805ad5">风控评分请求</div>
+
+            <div class="fc-node risk" title="风控系统">🛡️ 风控系统<br/><small>实时评分/拦截</small></div>
+            <div class="fc-arrow-down return"></div>
+            <div class="fc-msg" style="color:#38a169">评分结果返回</div>
+
+            <div class="fc-node core" title="交易核心路由">⚡ 交易核心<br/><small>路由决策</small></div>
+            <div class="fc-arrow-down"></div>
+            <div class="fc-msg">路由查询</div>
+
+            <div class="fc-node route" title="路由系统">🗺️ 路由系统<br/><small>渠道策略匹配</small></div>
+            <div class="fc-arrow-down return"></div>
+            <div class="fc-msg" style="color:#38a169">渠道选择结果</div>
+
+            <div class="fc-node core" title="交易核心发起渠道">⚡ 交易核心<br/><small>发起渠道请求</small></div>
+            <div class="fc-arrow-down"></div>
+            <div class="fc-msg">支付下单请求</div>
+
+            <div class="fc-node channel" title="支付渠道">💳 支付渠道<br/><small>微信/支付宝/银联</small></div>
+            <div class="fc-arrow-down"></div>
+            <div class="fc-msg">银行授权请求</div>
+
+            <div class="fc-node bank" title="银行/卡组织">🏦 银行/卡组织<br/><small>扣款授权</small></div>
+            <div class="fc-arrow-down return"></div>
+            <div class="fc-msg" style="color:#38a169">授权结果</div>
+
+            <div class="fc-node channel" title="渠道返回结果">💳 支付渠道<br/><small>返回支付结果</small></div>
+            <div class="fc-arrow-down return"></div>
+            <div class="fc-msg" style="color:#38a169">支付结果回调</div>
+
+            <div class="fc-node core" title="交易核心处理结果">⚡ 交易核心<br/><small>结果处理&状态更新</small></div>
+            <div class="fc-arrow-down return"></div>
+            <div class="fc-msg" style="color:#38a169">同步返回商户</div>
+
+            <div class="fc-node merchant" title="商户系统结果">🏪 商户系统<br/><small>返回支付结果</small></div>
+            <div class="fc-arrow-down return"></div>
+            <div class="fc-msg" style="color:#38a169">展示结果</div>
+
+            <div class="fc-node user" title="用户看到结果">👤 用户<br/><small>支付成功/失败</small></div>
+          </div>
+
+          <!-- BYPASS LANES -->
+          <div class="fc-bypass-lanes">
+
+            <div class="fc-bypass-block">
+              <h3>🔑 幂等校验旁路</h3>
+              <div class="bypass-flow">
+                <div class="bypass-step">
+                  <span class="num purple">1</span>
+                  商户系统 → 交易核心 传入 requestId
+                </div>
+                <div class="bypass-step">
+                  <span class="num purple">2</span>
+                  交易核心查询 Redis 幂等 Key
+                </div>
+                <div class="bypass-step">
+                  <span class="num purple">3</span>
+                  已存在 → 直接返回历史结果
+                </div>
+                <div class="bypass-step">
+                  <span class="num purple">4</span>
+                  不存在 → 继续主流程，写入 Key
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-bypass-block">
+              <h3>📋 日志旁路</h3>
+              <div class="bypass-flow">
+                <div class="bypass-step">
+                  <span class="num">1</span>
+                  每个关键节点异步写入日志系统
+                </div>
+                <div class="bypass-step">
+                  <span class="num">2</span>
+                  日志包含：traceId、时间戳、入参/出参
+                </div>
+                <div class="bypass-step">
+                  <span class="num">3</span>
+                  日志系统不影响主链路响应时间
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-bypass-block">
+              <h3>📨 MQ 异步事件旁路</h3>
+              <div class="bypass-flow">
+                <div class="bypass-step">
+                  <span class="num orange">1</span>
+                  交易核心结果确认后发布 MQ 事件
+                </div>
+                <div class="bypass-step">
+                  <span class="num orange">2</span>
+                  消息：PAYMENT_SUCCESS / PAYMENT_FAIL
+                </div>
+                <div class="bypass-step">
+                  <span class="num orange">3</span>
+                  对账系统消费消息，写入对账库
+                </div>
+                <div class="bypass-step">
+                  <span class="num orange">4</span>
+                  商户回调服务消费，发起回调通知
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-bypass-block">
+              <h3>🔔 商户异步回调旁路</h3>
+              <div class="bypass-flow">
+                <div class="bypass-step">
+                  <span class="num green">1</span>
+                  消费 MQ 事件后，读取商户回调 URL
+                </div>
+                <div class="bypass-step">
+                  <span class="num green">2</span>
+                  HTTP POST 推送支付结果通知
+                </div>
+                <div class="bypass-step">
+                  <span class="num green">3</span>
+                  商户返回 SUCCESS → 结束
+                </div>
+                <div class="bypass-step">
+                  <span class="num green">4</span>
+                  失败 → 按策略重试（1/5/30分钟）
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-bypass-block">
+              <h3>📂 对账旁路</h3>
+              <div class="bypass-flow">
+                <div class="bypass-step">
+                  <span class="num purple">1</span>
+                  消费 MQ，写入对账流水表
+                </div>
+                <div class="bypass-step">
+                  <span class="num purple">2</span>
+                  T+1 凌晨与渠道账单文件对账
+                </div>
+                <div class="bypass-step">
+                  <span class="num purple">3</span>
+                  差异订单 → 发起异常告警
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-bypass-block">
+              <h3>⚠️ 异常/降级旁路</h3>
+              <div class="bypass-flow">
+                <div class="bypass-step">
+                  <span class="num" style="background:#fff5f5;color:#9b2c2c">1</span>
+                  风控拦截 → 返回拒绝，记录原因
+                </div>
+                <div class="bypass-step">
+                  <span class="num" style="background:#fff5f5;color:#9b2c2c">2</span>
+                  渠道超时 → 切换备用渠道重试
+                </div>
+                <div class="bypass-step">
+                  <span class="num" style="background:#fff5f5;color:#9b2c2c">3</span>
+                  银行拒绝 → 返回失败，MQ 发布失败事件
+                </div>
+                <div class="bypass-step">
+                  <span class="num" style="background:#fff5f5;color:#9b2c2c">4</span>
+                  核心系统异常 → 熔断降级，快速失败
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== TAB: TIMELINE =================== -->
+    <div class="tab-panel" id="tab-timeline">
+      <div class="timeline-wrap">
+        <h2>交易调用时间轴</h2>
+        <div class="desc">按真实日志时间戳排序，展示各系统的调用顺序与耗时</div>
+        <div class="timeline" id="timeline-content"></div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end container -->
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detail-panel">
+  <span class="detail-close" onclick="closeDetail()">✕</span>
+  <div class="detail-title" id="dp-title">调用详情</div>
+  <div id="dp-content"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const ACTORS = ['user','merchant','core','risk','route','channel','bank','log','mq','recon'];
+// actor index for positioning
+const AI = { user:0, merchant:1, core:2, risk:3, route:4, channel:5, bank:6, log:7, mq:8, recon:9 };
+
+const MESSAGES = [
+  // id, from, to, type, label, ts, detail
+  { id:0,  from:'user',    to:'merchant', type:'main',   label:'POST /api/pay',           ts:'09:23:01.012', dur:'33ms',  phase:1, detail:'用户发起支付请求，携带商品信息、金额、支付方式等参数',
+    body:'{\n  "orderId": "ORD20240422001",\n  "amount": 199.00,\n  "currency": "CNY",\n  "payType": "WECHAT",\n  "userId": "U88810023"\n}' },
+  { id:1,  from:'merchant',to:'core',     type:'main',   label:'RPC createTransaction()', ts:'09:23:01.045', dur:'27ms',  phase:1, detail:'商户系统向交易核心系统发起创建交易请求，传入 requestId 用于幂等',
+    body:'{\n  "requestId": "REQ2024042200123",\n  "merchantId": "M001",\n  "amount": 19900,\n  "currency": "CNY",\n  "subject": "测试商品"\n}' },
+  { id:2,  from:'core',    to:'log',      type:'bypass', label:'异步写入日志 [幂等检查]',  ts:'09:23:01.058', dur:'0ms',   phase:1, detail:'旁路：交易核心查询 Redis 幂等 Key，同时异步写入日志系统',
+    body:'ASYNC log:\ntraceId=TRC001, action=IDEMPOTENT_CHECK\nrequestId=REQ2024042200123\nresult=NOT_EXISTS' },
+  { id:3,  from:'core',    to:'core',     type:'main',   label:'幂等校验通过，初始化交易', ts:'09:23:01.072', dur:'14ms',  phase:1, detail:'幂等 Key 不存在，交易核心初始化交易记录，状态设为 INIT，写入数据库',
+    body:'txId=TX20240422001\nstatus=INIT\ncreatedAt=09:23:01.072' },
+  { id:4,  from:'core',    to:'risk',     type:'bypass', label:'风控评分请求',             ts:'09:23:01.095', dur:'48ms',  phase:2, detail:'旁路：交易核心调用风控系统进行实时风险评分',
+    body:'{\n  "txId": "TX20240422001",\n  "userId": "U88810023",\n  "amount": 19900,\n  "deviceFingerprint": "FP_ABC123"\n}' },
+  { id:5,  from:'core',    to:'log',      type:'bypass', label:'旁路日志：风控请求已发出',  ts:'09:23:01.098', dur:'0ms',   phase:2, detail:'旁路：异步记录风控请求日志，不阻塞主链路',
+    body:'ASYNC log:\ntraceId=TRC001, action=RISK_REQUEST_SENT' },
+  { id:6,  from:'risk',    to:'core',     type:'return', label:'风控评分结果 PASS(65)',    ts:'09:23:01.143', dur:'—',    phase:2, detail:'风控系统返回评分结果，score=65，低于拦截阈值（80），放行',
+    body:'{\n  "score": 65,\n  "decision": "PASS",\n  "riskTags": [],\n  "latency": 48\n}' },
+  { id:7,  from:'core',    to:'route',    type:'main',   label:'路由策略查询',             ts:'09:23:01.155', dur:'15ms',  phase:3, detail:'交易核心查询路由系统，根据金额、商户、支付方式匹配最优渠道',
+    body:'{\n  "payType": "WECHAT",\n  "merchantId": "M001",\n  "amount": 19900\n}' },
+  { id:8,  from:'route',   to:'core',     type:'return', label:'路由结果：渠道A(微信直连)',  ts:'09:23:01.170', dur:'—',    phase:3, detail:'路由系统返回推荐渠道：微信支付直连（优先级最高，费率最低）',
+    body:'{\n  "channel": "WECHAT_DIRECT",\n  "priority": 1,\n  "fee": "0.6%"\n}' },
+  { id:9,  from:'channel', to:'bank',     type:'main',   label:'银行授权请求',             ts:'09:23:01.200', dur:'1650ms',phase:3, detail:'支付渠道（微信支付）向银行/卡组织发起授权扣款请求',
+    body:'ISO8583 Authorization Request\nMTI=0100\nAmount=19900\nCardNo=****1234\nMerchant=M001_WX' },
+  { id:10, from:'bank',    to:'channel',  type:'return', label:'银行授权成功 00',          ts:'09:23:02.850', dur:'—',    phase:3, detail:'银行/卡组织返回授权成功，授权码 AUTH_987654',
+    body:'ISO8583 Authorization Response\nMTI=0110\nResponseCode=00\nAuthCode=AUTH_987654' },
+  { id:11, from:'channel', to:'core',     type:'return', label:'支付成功回调',             ts:'09:23:02.870', dur:'—',    phase:3, detail:'支付渠道将扣款结果同步回调给交易核心系统',
+    body:'{\n  "txId": "TX20240422001",\n  "channelTxId": "WX_4200001234",\n  "status": "SUCCESS",\n  "paidAmount": 19900\n}' },
+  { id:12, from:'core',    to:'core',     type:'main',   label:'更新交易状态 SUCCESS',      ts:'09:23:02.890', dur:'15ms',  phase:4, detail:'交易核心更新数据库交易状态为 SUCCESS，更新幂等 Key TTL',
+    body:'UPDATE tx SET status=SUCCESS WHERE txId=TX20240422001\nCache: SET IDEMPOTENT_KEY TTL=7d' },
+  { id:13, from:'core',    to:'mq',       type:'async',  label:'发布 PAYMENT_SUCCESS 事件',ts:'09:23:02.905', dur:'0ms',   phase:4, detail:'旁路异步：发布支付成功领域事件到消息队列，解耦下游系统',
+    body:'Topic: payment.events\nKey: TX20240422001\n{\n  "event": "PAYMENT_SUCCESS",\n  "txId": "TX20240422001",\n  "amount": 19900\n}' },
+  { id:14, from:'mq',      to:'merchant', type:'async',  label:'商户回调通知（异步）',       ts:'09:23:02.930', dur:'0ms',   phase:4, detail:'旁路异步：消费 MQ 事件后，向商户配置的回调 URL 推送支付结果',
+    body:'POST https://merchant.com/notify\n{\n  "orderId": "ORD20240422001",\n  "payStatus": "SUCCESS",\n  "sign": "abc123..."\n}' },
+  { id:15, from:'mq',      to:'recon',    type:'async',  label:'对账系统消费事件',          ts:'09:23:03.010', dur:'0ms',   phase:4, detail:'旁路异步：对账系统消费 MQ 事件，写入对账流水，供 T+1 对账使用',
+    body:'INSERT INTO recon_flow\n(txId, channelTxId, amount, status, createdAt)\nVALUES(TX20240422001,...)' },
+  { id:16, from:'core',    to:'log',      type:'bypass', label:'交易完成，日志归档',        ts:'09:23:03.050', dur:'0ms',   phase:4, detail:'旁路异步：将完整交易链路日志归档到日志系统，供审计使用',
+    body:'ASYNC log archive:\ntraceId=TRC001\ntotalLatency=1933ms\nsteps=19' },
+  { id:17, from:'core',    to:'merchant', type:'return', label:'同步返回交易结果',          ts:'09:23:02.932', dur:'—',    phase:5, detail:'交易核心同步返回交易结果给商户系统（注：此时 MQ 已异步发出）',
+    body:'{\n  "txId": "TX20240422001",\n  "status": "SUCCESS",\n  "message": "支付成功",\n  "latency": 1920\n}' },
+  { id:18, from:'merchant',to:'user',     type:'return', label:'展示支付成功页面',          ts:'09:23:02.945', dur:'—',    phase:5, detail:'商户系统向用户展示支付成功结果，完成整个交易流程',
+    body:'HTTP 200\n{\n  "success": true,\n  "message": "支付成功！",\n  "orderNo": "ORD20240422001"\n}' },
+];
+
+const PHASE_LABELS = {
+  1: { label:'阶段一：下单&幂等校验', cls:'phase-1' },
+  2: { label:'阶段二：风控评分',      cls:'phase-2' },
+  3: { label:'阶段三：路由&渠道支付', cls:'phase-3' },
+  4: { label:'阶段四：结果处理&旁路', cls:'phase-4' },
+  5: { label:'阶段五：结果返回',      cls:'phase-5' },
+};
+
+// ===== SEQUENCE DIAGRAM BUILD =====
+function buildSequence() {
+  const area = document.getElementById('messages-area');
+  const actorEls = document.querySelectorAll('.actor');
+  const NCOLS = actorEls.length;
+
+  // compute column centers (percentage)
+  const actorRow = document.getElementById('actors-row');
+  const rowRect = actorRow.getBoundingClientRect();
+
+  area.innerHTML = '';
+  let lastPhase = 0;
+
+  MESSAGES.forEach((msg, idx) => {
+    // phase divider
+    if (msg.phase !== lastPhase) {
+      lastPhase = msg.phase;
+      const ph = PHASE_LABELS[msg.phase];
+      const div = document.createElement('div');
+      div.className = 'phase-divider';
+      div.innerHTML = `<div class="phase-divider-line"></div>
+        <div class="phase-label ${ph.cls}">${ph.label}</div>
+        <div class="phase-divider-line"></div>`;
+      area.appendChild(div);
+    }
+
+    const row = document.createElement('div');
+    row.className = `msg-row msg-row-${idx}`;
+    row.id = `msg-row-${idx}`;
+    row.onclick = () => showDetail(idx);
+
+    // timestamp col
+    const ts = document.createElement('div');
+    ts.className = 'msg-ts';
+    ts.textContent = msg.ts;
+    row.appendChild(ts);
+
+    // content col
+    const content = document.createElement('div');
+    content.className = 'msg-content';
+
+    // For self-message (core -> core)
+    if (msg.from === msg.to) {
+      const label = document.createElement('div');
+      label.className = `msg-label ${msg.type}`;
+      label.style.left = `${getColPct(AI[msg.from]) * 100}%`;
+      label.style.transform = 'translateX(-50%)';
+      label.style.top = '12px';
+      label.textContent = '🔄 ' + msg.label;
+      content.appendChild(label);
+    } else {
+      const fromPct = getColPct(AI[msg.from]);
+      const toPct   = getColPct(AI[msg.to]);
+      const leftPct  = Math.min(fromPct, toPct);
+      const widthPct = Math.abs(toPct - fromPct);
+      const isRight  = toPct > fromPct;
+
+      const arrow = document.createElement('div');
+      arrow.className = `msg-arrow ${msg.type} ${isRight ? 'right' : 'left'}`;
+      arrow.style.left   = (leftPct * 100) + '%';
+      arrow.style.width  = (widthPct * 100) + '%';
+      content.appendChild(arrow);
+
+      const label = document.createElement('div');
+      label.className = `msg-label ${msg.type}`;
+      const midPct = (leftPct + widthPct / 2) * 100;
+      label.style.left = midPct + '%';
+      label.style.transform = 'translateX(-50%)';
+      label.textContent = msg.label;
+      content.appendChild(label);
+    }
+
+    row.appendChild(content);
+
+    // detail col
+    const detail = document.createElement('div');
+    detail.className = 'msg-detail';
+    detail.textContent = msg.detail ? msg.detail.substring(0, 60) + '…' : '';
+    row.appendChild(detail);
+
+    area.appendChild(row);
+  });
+}
+
+function getColPct(idx) {
+  // 10 actors, evenly spaced within content area (excluding ts col and detail col)
+  // ts col = 90px, detail col = 220px, padding = 32px
+  // We'll use fractional positioning
+  const N = ACTORS.length;
+  return (idx + 0.5) / N;
+}
+
+// ===== TIMELINE BUILD =====
+function buildTimeline() {
+  const tl = document.getElementById('timeline-content');
+  tl.innerHTML = '';
+  MESSAGES.forEach((msg, idx) => {
+    const item = document.createElement('div');
+    item.className = 'tl-item';
+    item.onclick = () => { showDetail(idx); switchTab('seq'); highlightMsg(idx); };
+
+    const dot = document.createElement('div');
+    dot.className = `tl-dot ${msg.type}`;
+    item.appendChild(dot);
+
+    item.innerHTML += `
+      <div class="tl-ts">${msg.ts}${msg.dur && msg.dur!=='—' ? ' · 耗时 '+msg.dur : ''}</div>
+      <div class="tl-title">${msg.label}</div>
+      <div class="tl-sub">${msg.from.toUpperCase()} → ${msg.to.toUpperCase()}</div>
+      <span class="tl-badge ${msg.type}">${typeLabel(msg.type)}</span>
+    `;
+    item.appendChild(dot);
+    tl.appendChild(item);
+  });
+}
+
+function typeLabel(t) {
+  return { main:'主链路', bypass:'旁路', async:'异步', return:'返回/回调', error:'异常' }[t] || t;
+}
+
+// ===== DETAIL PANEL =====
+function showDetail(idx) {
+  const msg = MESSAGES[idx];
+  const panel = document.getElementById('detail-panel');
+  document.getElementById('dp-title').textContent = msg.label;
+  document.getElementById('dp-content').innerHTML = `
+    <div class="detail-row">
+      <div class="detail-label">时间戳</div>
+      <div class="detail-value">${msg.ts}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">调用方向</div>
+      <div class="detail-value">${msg.from.toUpperCase()} → ${msg.to.toUpperCase()}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">类型</div>
+      <span class="tag tag-${msg.type}">${typeLabel(msg.type)}</span>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">耗时</div>
+      <div class="detail-value">${msg.dur}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">业务说明</div>
+      <div class="detail-value">${msg.detail || '—'}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">示例报文</div>
+      <div class="detail-code">${msg.body || '—'}</div>
+    </div>
+  `;
+  panel.classList.add('open');
+  highlightMsg(idx);
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+// ===== HIGHLIGHT =====
+function highlightMsg(idx) {
+  document.querySelectorAll('.msg-row').forEach(r => r.classList.remove('highlight'));
+  document.querySelectorAll('.sidebar-item').forEach(r => r.classList.remove('active'));
+  const row = document.getElementById(`msg-row-${idx}`);
+  if (row) { row.classList.add('highlight'); row.scrollIntoView({ behavior:'smooth', block:'center' }); }
+  const nav = document.getElementById(`nav-${idx}`);
+  if (nav) nav.classList.add('active');
+}
+
+// ===== TABS =====
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  const idx = ['seq','flow','timeline'].indexOf(name);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+}
+
+// ===== INIT =====
+window.onload = function() {
+  buildSequence();
+  buildTimeline();
+};
+</script>
+</body>
+</html>
